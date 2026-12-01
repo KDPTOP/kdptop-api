@@ -86,6 +86,7 @@ last ones in `quota`. A call over the limit answers 429 with `Retry-After`.
 - Agent Skills: [KDPTOP/kdptop-skills](https://github.com/KDPTOP/kdptop-skills)
 - Workflow templates for n8n: [n8n/](n8n/)
 - Free widgets for your site: [kdptop.com/widgets](https://kdptop.com/widgets?utm_source=github&utm_medium=readme&utm_campaign=kdptop-api)
+- Private Zapier integration (invite only, not publicly listed yet): https://zapier.com/developer/public-invite/252100/f6d13410fe0c77c14894ab615a538415/
 
 MIT license for the code in this repository. The data is KDPTop's; see the [terms](https://kdptop.com/terms).
 KDPTop is not affiliated with Amazon.
