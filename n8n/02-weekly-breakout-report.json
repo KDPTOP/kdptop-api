@@ -1,0 +1,304 @@
+{
+  "name": "KDPTop: weekly report of new KDP releases that reached Best Sellers",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Weekly breakout report\nEvery Monday this lists books released in the last 30 days that already reached an Amazon Best Sellers list, self-published and with few reviews first: the niches where a new book can still break in.\n\n## Setup (2 minutes)\n1. Get a free API key at https://kdptop.com/developer?utm_source=n8n\n2. In n8n: Credentials > New > **Header Auth**. Name: `Authorization`, Value: `Bearer YOUR_KEY`. Call it `KDPTop API key`.\n3. Pick that credential in each **KDPTop** node.\n\n## Make it yours\n- **Filters** node: `direction` (see `GET /directions`, for example `cozy_mystery`), `max_reviews`, `store` (`books` or `kindle`).\n- Add Google Sheets (Append rows) or Email after **Row**.",
+        "height": 560,
+        "width": 440
+      },
+      "id": "ec0441ac-24bf-5be8-b2e7-89aeec1cba92",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "eb1542c4-6c40-5543-bfb9-113c437f0148",
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4d86cb3-76d0-5049-bc5c-a729b94cd31d",
+              "name": "days",
+              "value": "30",
+              "type": "string"
+            },
+            {
+              "id": "30611e59-6017-55e6-817d-4adc3ea7d8e8",
+              "name": "store",
+              "value": "kindle",
+              "type": "string"
+            },
+            {
+              "id": "7d7d7c04-99ec-55fa-90f7-85f238e5ccf8",
+              "name": "direction",
+              "value": "cozy_mystery",
+              "type": "string"
+            },
+            {
+              "id": "0c71e9e0-0f0b-56fc-b92e-762191e02b72",
+              "name": "max_reviews",
+              "value": "300",
+              "type": "string"
+            },
+            {
+              "id": "c127f264-cd54-5fd7-94d8-8239458e3eac",
+              "name": "limit",
+              "value": "50",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "0818e0a6-66ad-5c04-ab1c-01e3e8be682c",
+      "name": "Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://kdptop.com/api/v1/breakouts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "days",
+              "value": "={{ $json.days }}"
+            },
+            {
+              "name": "store",
+              "value": "={{ $json.store }}"
+            },
+            {
+              "name": "direction",
+              "value": "={{ $json.direction }}"
+            },
+            {
+              "name": "max_reviews",
+              "value": "={{ $json.max_reviews }}"
+            },
+            {
+              "name": "indie",
+              "value": "true"
+            },
+            {
+              "name": "sort",
+              "value": "sales"
+            },
+            {
+              "name": "limit",
+              "value": "={{ $json.limit }}"
+            }
+          ]
+        }
+      },
+      "id": "6b8228b1-f904-5402-89af-390fd20fd4e6",
+      "name": "KDPTop: breakouts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "KDPTop API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "options": {}
+      },
+      "id": "76020294-495d-5dcf-a697-4181b766975b",
+      "name": "One item per book",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cbbcf7a1-a042-5db0-b1f8-46336055e59a",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "7b2d2ee1-d60e-59dd-876d-a64f120f18ef",
+              "name": "author",
+              "value": "={{ $json.author }}",
+              "type": "string"
+            },
+            {
+              "id": "91abde07-79ee-53fc-812c-71f3800af6b5",
+              "name": "asin",
+              "value": "={{ $json.asin }}",
+              "type": "string"
+            },
+            {
+              "id": "9c663660-3f85-5856-b450-0583338974ef",
+              "name": "price",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "291eb1c9-0a7f-50c7-9fd8-345d49184799",
+              "name": "ratings",
+              "value": "={{ $json.review_count }}",
+              "type": "number"
+            },
+            {
+              "id": "6f7aa8af-402c-5d0e-b1c2-624be6056dab",
+              "name": "best_list_rank",
+              "value": "={{ $json.best_rank }}",
+              "type": "number"
+            },
+            {
+              "id": "c4a76329-7c6a-501e-8a13-0bb4e8ec55b4",
+              "name": "category",
+              "value": "={{ $json.path }}",
+              "type": "string"
+            },
+            {
+              "id": "89220b3b-19af-5854-9a5a-9f63b269651d",
+              "name": "released",
+              "value": "={{ $json.first_new_release_at }}",
+              "type": "string"
+            },
+            {
+              "id": "b3be8257-12ac-53bf-ba77-ae76454444e5",
+              "name": "reached_best_sellers",
+              "value": "={{ $json.first_best_seller_at }}",
+              "type": "string"
+            },
+            {
+              "id": "392418de-ff11-50cb-92c2-55cc335411e1",
+              "name": "est_copies_a_month",
+              "value": "={{ $json.est_monthly_units }}",
+              "type": "number"
+            },
+            {
+              "id": "aab2f9c8-1751-5c38-843c-5d785f5408fa",
+              "name": "author_books",
+              "value": "={{ $json.author_track ? $json.author_track.books : null }}",
+              "type": "number"
+            },
+            {
+              "id": "4b1fd1af-5000-5c6d-8a3b-fdb6533d8d8e",
+              "name": "amazon",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "4cdd48e0-f6d0-5ff8-a4b4-a594aa9a4d16",
+      "name": "Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday": {
+      "main": [
+        [
+          {
+            "node": "Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filters": {
+      "main": [
+        [
+          {
+            "node": "KDPTop: breakouts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KDPTop: breakouts": {
+      "main": [
+        [
+          {
+            "node": "One item per book",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per book": {
+      "main": [
+        [
+          {
+            "node": "Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

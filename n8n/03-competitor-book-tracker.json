@@ -1,0 +1,248 @@
+{
+  "name": "KDPTop: track rival books' Amazon rank, price and estimated sales daily",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Competitor book tracker\nEvery day this reads up to 50 books in one call and returns one row per book: sales rank, price, ratings and estimated copies a month. Append the rows to a sheet and you have a history of every rival.\n\n## Setup (2 minutes)\n1. Get a free API key at https://kdptop.com/developer?utm_source=n8n\n2. In n8n: Credentials > New > **Header Auth**. Name: `Authorization`, Value: `Bearer YOUR_KEY`. Call it `KDPTop API key`.\n3. Pick that credential in each **KDPTop** node.\n\n## Make it yours\n- **Books to watch** node: your ASINs, separated by commas.\n- Add Google Sheets (Append rows) after **Row**. Add an IF node on `sales_rank` to be told when a rival jumps.",
+        "height": 540,
+        "width": 440
+      },
+      "id": "588aca08-e74f-5d86-8927-fad46ef2d6b3",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "1c2b9b56-4a5e-5172-8ba1-259261c9bbe0",
+      "name": "Every day",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd418ae1-b236-5549-a1b8-eed360c26ea2",
+              "name": "asins",
+              "value": "B0CRQHRDK1,B0H6R3KYY7",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "d9b6f6ec-18f8-5f2a-9f38-e7df749d6c3a",
+      "name": "Books to watch",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kdptop.com/api/v1/books/batch",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"items\": $json.asins.split(',').map(a => a.trim().toUpperCase()).filter(a => a).slice(0, 50).map(a => ({ asin: a })) } }}",
+        "options": {}
+      },
+      "id": "928ff262-a919-519f-845b-6f28d8eb75bb",
+      "name": "KDPTop: books",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "KDPTop API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "options": {}
+      },
+      "id": "76020294-495d-5dcf-a697-4181b766975b",
+      "name": "One item per book",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "55b443a3-eb49-50af-8607-fb51a1f57a11",
+              "name": "date",
+              "value": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "91abde07-79ee-53fc-812c-71f3800af6b5",
+              "name": "asin",
+              "value": "={{ $json.asin }}",
+              "type": "string"
+            },
+            {
+              "id": "cbbcf7a1-a042-5db0-b1f8-46336055e59a",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "7b2d2ee1-d60e-59dd-876d-a64f120f18ef",
+              "name": "author",
+              "value": "={{ $json.author }}",
+              "type": "string"
+            },
+            {
+              "id": "9c663660-3f85-5856-b450-0583338974ef",
+              "name": "price",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "291eb1c9-0a7f-50c7-9fd8-345d49184799",
+              "name": "ratings",
+              "value": "={{ $json.review_count }}",
+              "type": "number"
+            },
+            {
+              "id": "5abe4dc4-7813-51ef-8258-eaf0c2bb21c4",
+              "name": "stars",
+              "value": "={{ $json.rating }}",
+              "type": "number"
+            },
+            {
+              "id": "fabbbe33-cfd6-56a1-a06b-b862d72adf3b",
+              "name": "sales_rank",
+              "value": "={{ $json.sales ? $json.sales.bsr : null }}",
+              "type": "number"
+            },
+            {
+              "id": "1c43f214-56aa-5bbc-8c4e-0ceef93a20d7",
+              "name": "est_copies_a_day",
+              "value": "={{ $json.sales ? $json.sales.daily_units : null }}",
+              "type": "number"
+            },
+            {
+              "id": "392418de-ff11-50cb-92c2-55cc335411e1",
+              "name": "est_copies_a_month",
+              "value": "={{ $json.sales ? $json.sales.monthly_units : null }}",
+              "type": "number"
+            },
+            {
+              "id": "5081fde1-546f-5a93-b35a-f011b089e029",
+              "name": "est_revenue_a_month",
+              "value": "={{ $json.sales ? $json.sales.monthly_revenue : null }}",
+              "type": "number"
+            },
+            {
+              "id": "f63a3202-064a-5660-bd5b-4ceb5f557c91",
+              "name": "best_list",
+              "value": "={{ $json.rankings && $json.rankings.length ? '#' + $json.rankings[0].rank + ' in ' + $json.rankings[0].path : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "4cdd48e0-f6d0-5ff8-a4b4-a594aa9a4d16",
+      "name": "Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every day": {
+      "main": [
+        [
+          {
+            "node": "Books to watch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Books to watch": {
+      "main": [
+        [
+          {
+            "node": "KDPTop: books",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KDPTop: books": {
+      "main": [
+        [
+          {
+            "node": "One item per book",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per book": {
+      "main": [
+        [
+          {
+            "node": "Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

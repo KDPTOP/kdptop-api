@@ -1,0 +1,257 @@
+{
+  "name": "KDPTop: check a KDP niche from a form (verdict, competition, top books)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Niche check\nOpen the form, type a niche (for example *cozy mystery*) and get back: the closest Amazon category, KDPTop's verdict for it (enter / compete / watch / avoid, with reasons) and the top 10 books with their estimated sales.\n\n## Setup (2 minutes)\n1. Get a free API key at https://kdptop.com/developer?utm_source=n8n\n2. In n8n: Credentials > New > **Header Auth**. Name: `Authorization`, Value: `Bearer YOUR_KEY`. Call it `KDPTop API key`.\n3. Pick that credential in each **KDPTop** node.\n\n## Make it yours\n- Swap the **Form** trigger for a Webhook, Telegram or Slack trigger to ask from a chat.\n- Feed **Result** to an AI node to write the summary in your own words.",
+        "height": 540,
+        "width": 440
+      },
+      "id": "1c07d63b-8bca-5253-9d89-6b20a982d9b7",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Check a KDP niche",
+        "formDescription": "Type a niche or an Amazon category name.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Niche",
+              "placeholder": "cozy mystery",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Store",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "kindle"
+                  },
+                  {
+                    "option": "books"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4308d567-e94d-5ace-a1f6-c7406f75518b",
+      "name": "Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -200,
+        0
+      ],
+      "webhookId": "3664b884-3628-5d3d-bc93-f3e5f1024029"
+    },
+    {
+      "parameters": {
+        "url": "https://kdptop.com/api/v1/categories/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.Niche }}"
+            },
+            {
+              "name": "store",
+              "value": "={{ $json.Store }}"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "id": "7291c0e6-2a45-5882-ba4b-fca083e40dfa",
+      "name": "KDPTop: find the category",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "KDPTop API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://kdptop.com/api/v1/decision-card",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "node_id",
+              "value": "={{ $json.items[0].node_id }}"
+            }
+          ]
+        }
+      },
+      "id": "1dbd42c7-fffa-548e-82c8-85b953df2e29",
+      "name": "KDPTop: verdict",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "KDPTop API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://kdptop.com/api/v1/lists/{{ $('KDPTop: find the category').item.json.items[0].node_id }}/best",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "id": "745de6a8-4eb6-5daa-9a7b-e4141052e194",
+      "name": "KDPTop: top books",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "KDPTop API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f6e5a34-4fc2-59f5-ba21-7667f4cb2a3c",
+              "name": "category",
+              "value": "={{ $('KDPTop: find the category').item.json.items[0].path }}",
+              "type": "string"
+            },
+            {
+              "id": "0a064f2a-2efe-554e-9a2b-6e847e2edada",
+              "name": "verdict",
+              "value": "={{ $('KDPTop: verdict').item.json }}",
+              "type": "object"
+            },
+            {
+              "id": "ca2a94b1-7e4e-52f5-b2f6-7d77b17ab15c",
+              "name": "top_books",
+              "value": "={{ $json.items.map(b => ({ rank: b.rank, title: b.title, author: b.author, price: b.price, ratings: b.review_count, est_copies_a_month: b.est_monthly_units, url: b.url })) }}",
+              "type": "array"
+            },
+            {
+              "id": "7277bb6c-54df-597d-ab8a-fd3f06f23536",
+              "name": "more",
+              "value": "=https://kdptop.com/?utm_source=n8n&utm_medium=template&utm_campaign=niche-check",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "3c65261f-4715-5701-a3c5-adff917b42b0",
+      "name": "Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Form": {
+      "main": [
+        [
+          {
+            "node": "KDPTop: find the category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KDPTop: find the category": {
+      "main": [
+        [
+          {
+            "node": "KDPTop: verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KDPTop: verdict": {
+      "main": [
+        [
+          {
+            "node": "KDPTop: top books",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KDPTop: top books": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

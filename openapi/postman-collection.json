@@ -1,0 +1,1367 @@
+{
+ "info": {
+  "name": "KDPTop API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+  "description": "Amazon KDP market data: categories, Best Sellers lists, book history, sales estimates, niches, authors and keywords. Set the collection variable `apiKey` to a key from https://kdptop.com/developer?utm_source=postman (free plan: 10 calls a day). Docs: https://kdptop.com/docs/api"
+ },
+ "auth": {
+  "type": "bearer",
+  "bearer": [
+   {
+    "key": "token",
+    "value": "{{apiKey}}",
+    "type": "string"
+   }
+  ]
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "https://kdptop.com/api/v1"
+  },
+  {
+   "key": "apiKey",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Categories and lists",
+   "item": [
+    {
+     "name": "Fuzzy-search categories by English or Chinese name/path",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/categories/search?q=cozy mystery",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "categories",
+        "search"
+       ],
+       "query": [
+        {
+         "key": "q",
+         "value": "cozy mystery",
+         "description": "e.g. 'cozy mystery', '温馨推理', 'romance'"
+        },
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "20",
+         "description": "how many rows to return",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Returns matching Amazon book categories (node_id, names, path, opportunity score). Accepts typos and Chinese."
+     },
+     "response": []
+    },
+    {
+     "name": "Category detail with latest metrics and sub-categories",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/categories/:node_id",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "categories",
+        ":node_id"
+       ],
+       "query": [],
+       "variable": [
+        {
+         "key": "node_id",
+         "value": "7538396011"
+        }
+       ]
+      },
+      "description": "Breadcrumb, latest list metrics (median reviews/price, turnover, new-release ratio, opportunity score) and children ranked by score."
+     },
+     "response": []
+    },
+    {
+     "name": "Ranked books of a Best Sellers / New Releases / Top 100 Free list",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/lists/:node_id/:list_type",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "lists",
+        ":node_id",
+        ":list_type"
+       ],
+       "query": [
+        {
+         "key": "date",
+         "value": "",
+         "description": "YYYY-MM-DD; default latest",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "100",
+         "description": "how many rows to return",
+         "disabled": true
+        }
+       ],
+       "variable": [
+        {
+         "key": "node_id",
+         "value": "7538396011"
+        },
+        {
+         "key": "list_type",
+         "value": "best"
+        }
+       ]
+      },
+      "description": "Latest snapshot (or the latest one on/before `date`) with rank, previous-day rank, ASIN, title, author, price, rating and reviews."
+     },
+     "response": []
+    },
+    {
+     "name": "Category ranks 101-10,000 by Amazon sales rank (beyond the official Top 100)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/categories/:node_id/extended",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "categories",
+        ":node_id",
+        "extended"
+       ],
+       "query": [
+        {
+         "key": "limit",
+         "value": "100",
+         "description": "how many rows to return",
+         "disabled": true
+        },
+        {
+         "key": "offset",
+         "value": "0",
+         "description": "rows to skip, for paging",
+         "disabled": true
+        }
+       ],
+       "variable": [
+        {
+         "key": "node_id",
+         "value": "7538396011"
+        }
+       ]
+      },
+      "description": "Available for categories whose deep ranking is verified. Books currently in the official Top 100 are left out, so ranks can skip. Items carry est. sales, BSR and publication date; uncatalogued books come back with rank and ASIN only (`pending`)."
+     },
+     "response": []
+    },
+    {
+     "name": "The 30-day decision card for a category or writing direction: enter / compete / watch / avoid",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/decision-card",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "decision-card"
+       ],
+       "query": [
+        {
+         "key": "node_id",
+         "value": "7538396011",
+         "description": "Amazon category (browse node) id; find one with /categories/search",
+         "disabled": true
+        },
+        {
+         "key": "direction",
+         "value": "",
+         "description": "writing-direction code, see /directions",
+         "disabled": true
+        },
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Verdict with reasons (each with numbers), price band, review barrier, Top 100 median daily sales, new books breaking in, list churn, a royalty estimate and the twin format. Pass `node_id` or `direction`. When the verdict is `go` but the list's median review count is high or the opportunity score is low, `suits` says who the verdict is for (`go` is not `easy`). Free plans get the verdict and headline numbers only."
+     },
+     "response": []
+    },
+    {
+     "name": "Writing directions (cozy mystery, romantasy, kids coloring...) with their category nodes",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/directions",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "directions"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "description": "Writing directions (cozy mystery, romantasy, kids coloring...) with their category nodes"
+     },
+     "response": []
+    },
+    {
+     "name": "AI profile of a category: book types, ages, audiences, expertise, opportunities",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/categories/:node_id/profile",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "categories",
+        ":node_id",
+        "profile"
+       ],
+       "query": [],
+       "variable": [
+        {
+         "key": "node_id",
+         "value": "7538396011"
+        }
+       ]
+      },
+      "description": "Built from AI tags of the books on the category's Best Sellers and New Releases lists. Includes summary_zh, fit_types, audiences, expertise, kdp_fit, entry_barrier, opportunities, avoid, the BS vs NR distributions (stats) and segments (book type x age band with score 0-100). Free plans get a reduced view."
+     },
+     "response": []
+    },
+    {
+     "name": "Book type, age band, audience, occasion and persona codes used by AI tags",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/taxonomy",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "taxonomy"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "description": "Book type, age band, audience, occasion and persona codes used by AI tags"
+     },
+     "response": []
+    }
+   ]
+  },
+  {
+   "name": "Books and sales estimates",
+   "item": [
+    {
+     "name": "Search books by ASIN, title or author",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/books/search?q=cozy mystery",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "books",
+        "search"
+       ],
+       "query": [
+        {
+         "key": "q",
+         "value": "cozy mystery",
+         "description": "search text"
+        },
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "20",
+         "description": "how many rows to return",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Search books by ASIN, title or author"
+     },
+     "response": []
+    },
+    {
+     "name": "Sales estimates and list positions for up to 50 ASINs",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/books/batch",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "books",
+        "batch"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "description": "One call per page of books (counts as a single API call). Each result has `sales` (BSR, est. daily / monthly units and revenue; `source` is observed, list or live), up to 5 current list positions, AI tags and the publication date. Pass the BSR and price shown on the Amazon page to get a `live` estimate for books KDPTop does not track yet.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"items\": [\n    \"B0CRQHRDK1\"\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "Book detail with daily ranking history per list",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/books/:asin",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "books",
+        ":asin"
+       ],
+       "query": [
+        {
+         "key": "days",
+         "value": "30",
+         "description": "how many days back to look",
+         "disabled": true
+        }
+       ],
+       "variable": [
+        {
+         "key": "asin",
+         "value": "B0CRQHRDK1"
+        }
+       ]
+      },
+      "description": "Includes a `market` object when available: overall sales rank and 30/90/180-day averages, rank drops (a proxy for sales events), current/list/90-day prices, page count, publisher and publication date. `sales` holds the estimated BSR, daily / monthly units and revenue."
+     },
+     "response": []
+    },
+    {
+     "name": "A book's daily history of sales rank, price, review count or rating",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/books/:asin/history",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "books",
+        ":asin",
+        "history"
+       ],
+       "query": [
+        {
+         "key": "metric",
+         "value": "rank",
+         "description": "rank = store-wide Best Sellers Rank, price = USD, reviews = number of ratings, rating = stars",
+         "disabled": true
+        },
+        {
+         "key": "days",
+         "value": "90",
+         "description": "how many days back to look",
+         "disabled": true
+        }
+       ],
+       "variable": [
+        {
+         "key": "asin",
+         "value": "B0CRQHRDK1"
+        }
+       ]
+      },
+      "description": "One value per UTC day, oldest first, as far back as `days` (your plan's history window at most; `history_days` says how far it went). `metric`: rank = the store-wide Best Sellers Rank (`inferred: true` on a day it was worked out from a list position instead of read), price (USD), reviews (number of ratings) or rating (stars). Days without a reading are left out, not filled in."
+     },
+     "response": []
+    },
+    {
+     "name": "Estimated sales at a Best Sellers Rank",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/estimate/sales?bsr=4200",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "estimate",
+        "sales"
+       ],
+       "query": [
+        {
+         "key": "bsr",
+         "value": "4200",
+         "description": "store-wide Best Sellers Rank (in Books, or in Kindle Store)"
+        },
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        },
+        {
+         "key": "price",
+         "value": "9.99",
+         "description": "the book's price in USD, to get revenue as well",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "What the curve behind every KDPTop estimate gives for a store-wide Best Sellers Rank: copies a day and in 30 days, the month's low-high range, and revenue when `price` is given. For a rank read off any Amazon book page, tracked by KDPTop or not. An ESTIMATE; Kindle Unlimited reads are not counted."
+     },
+     "response": []
+    },
+    {
+     "name": "AI single-book analysis: positioning, why it sells, what to learn, differentiation, risks, verdict",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/products/:asin/analysis",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "products",
+        ":asin",
+        "analysis"
+       ],
+       "query": [],
+       "variable": [
+        {
+         "key": "asin",
+         "value": "B0CRQHRDK1"
+        }
+       ]
+      },
+      "description": "Cached per ASIN for 7 days (cached results are free); a new analysis counts toward the daily AI quota.",
+      "body": {
+       "mode": "raw",
+       "raw": "{}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    }
+   ]
+  },
+  {
+   "name": "Niches and movers",
+   "item": [
+    {
+     "name": "Rank niche categories by opportunity score",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/opportunities",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "opportunities"
+       ],
+       "query": [
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        },
+        {
+         "key": "q",
+         "value": "cozy mystery",
+         "description": "Keyword to restrict to matching categories",
+         "disabled": true
+        },
+        {
+         "key": "min_depth",
+         "value": "1",
+         "description": "shallowest category level to include (1 = top level)",
+         "disabled": true
+        },
+        {
+         "key": "max_depth",
+         "value": "20",
+         "description": "deepest category level to include",
+         "disabled": true
+        },
+        {
+         "key": "leaf_only",
+         "value": "False",
+         "description": "true = only categories without sub-categories",
+         "disabled": true
+        },
+        {
+         "key": "max_median_reviews",
+         "value": "",
+         "description": "only categories whose listed books have at most this median review count",
+         "disabled": true
+        },
+        {
+         "key": "min_median_price",
+         "value": "",
+         "description": "only categories whose listed books have at least this median price (USD)",
+         "disabled": true
+        },
+        {
+         "key": "sort",
+         "value": "score",
+         "description": "what to order the rows by",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "20",
+         "description": "how many rows to return",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Opportunity score 0-100 weighs low review barriers, list turnover, new-release share and price. Filter by store, keyword, depth, reviews, price."
+     },
+     "response": []
+    },
+    {
+     "name": "New releases that already reached a Best Sellers list, with each author's track record",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/breakouts",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "breakouts"
+       ],
+       "query": [
+        {
+         "key": "days",
+         "value": "30",
+         "description": "how many days back to look",
+         "disabled": true
+        },
+        {
+         "key": "sort",
+         "value": "best_rank",
+         "description": "what to order the rows by",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "20",
+         "description": "how many rows to return",
+         "disabled": true
+        },
+        {
+         "key": "offset",
+         "value": "0",
+         "description": "rows to skip, for paging",
+         "disabled": true
+        },
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        },
+        {
+         "key": "root_id",
+         "value": "",
+         "description": "only books whose list category is inside this node's subtree",
+         "disabled": true
+        },
+        {
+         "key": "direction",
+         "value": "",
+         "description": "writing-direction codes, comma-separated (see /directions)",
+         "disabled": true
+        },
+        {
+         "key": "book_type",
+         "value": "",
+         "description": "AI book type codes, comma-separated (see /taxonomy)",
+         "disabled": true
+        },
+        {
+         "key": "age_band",
+         "value": "",
+         "description": "comma-separated: 0-2,3-5,6-8,9-12,13-17,adult",
+         "disabled": true
+        },
+        {
+         "key": "occasion",
+         "value": "",
+         "description": "occasion codes, comma-separated (see /taxonomy), e.g. christmas",
+         "disabled": true
+        },
+        {
+         "key": "persona",
+         "value": "",
+         "description": "persona codes, comma-separated (see /taxonomy), e.g. teachers",
+         "disabled": true
+        },
+        {
+         "key": "indie",
+         "value": "",
+         "description": "true = KDP / self-published only",
+         "disabled": true
+        },
+        {
+         "key": "max_reviews",
+         "value": "",
+         "description": "only rows with at most this many reviews (median reviews for /segments)",
+         "disabled": true
+        },
+        {
+         "key": "min_price",
+         "value": "",
+         "description": "lowest price (USD)",
+         "disabled": true
+        },
+        {
+         "key": "max_price",
+         "value": "",
+         "description": "highest price (USD)",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Books first seen on a New Releases list within `days` that already made a Best Sellers list. Each item has est. sales, BSR, the category it ranked best in, and `author_track` (books, books that reached Best Sellers, breakouts in 30 days) to tell a one-off from an author who keeps landing hits. Page with `offset`."
+     },
+     "response": []
+    },
+    {
+     "name": "Biggest rank gains on category lists since the previous day",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/movers",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "movers"
+       ],
+       "query": [
+        {
+         "key": "list_type",
+         "value": "best",
+         "description": "best = Best Sellers, new = New Releases, free = Top 100 Free (Kindle only)",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "20",
+         "description": "how many rows to return",
+         "disabled": true
+        },
+        {
+         "key": "offset",
+         "value": "0",
+         "description": "rows to skip, for paging",
+         "disabled": true
+        },
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        },
+        {
+         "key": "root_id",
+         "value": "",
+         "description": "only books whose list category is inside this node's subtree",
+         "disabled": true
+        },
+        {
+         "key": "direction",
+         "value": "",
+         "description": "writing-direction codes, comma-separated (see /directions)",
+         "disabled": true
+        },
+        {
+         "key": "book_type",
+         "value": "",
+         "description": "AI book type codes, comma-separated (see /taxonomy)",
+         "disabled": true
+        },
+        {
+         "key": "age_band",
+         "value": "",
+         "description": "comma-separated: 0-2,3-5,6-8,9-12,13-17,adult",
+         "disabled": true
+        },
+        {
+         "key": "occasion",
+         "value": "",
+         "description": "occasion codes, comma-separated (see /taxonomy), e.g. christmas",
+         "disabled": true
+        },
+        {
+         "key": "persona",
+         "value": "",
+         "description": "persona codes, comma-separated (see /taxonomy), e.g. teachers",
+         "disabled": true
+        },
+        {
+         "key": "indie",
+         "value": "",
+         "description": "true = KDP / self-published only",
+         "disabled": true
+        },
+        {
+         "key": "max_reviews",
+         "value": "",
+         "description": "only rows with at most this many reviews (median reviews for /segments)",
+         "disabled": true
+        },
+        {
+         "key": "min_price",
+         "value": "",
+         "description": "lowest price (USD)",
+         "disabled": true
+        },
+        {
+         "key": "max_price",
+         "value": "",
+         "description": "highest price (USD)",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Each list's latest snapshot against its previous day's; gain = places climbed. Same filters as /breakouts, plus `author_track` per book."
+     },
+     "response": []
+    },
+    {
+     "name": "Rank book type x age band opportunities across categories",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/segments",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "segments"
+       ],
+       "query": [
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        },
+        {
+         "key": "book_type",
+         "value": "",
+         "description": "comma-separated codes, e.g. coloring,word_search",
+         "disabled": true
+        },
+        {
+         "key": "age_band",
+         "value": "",
+         "description": "comma-separated: 0-2,3-5,6-8,9-12,13-17,adult",
+         "disabled": true
+        },
+        {
+         "key": "q",
+         "value": "cozy mystery",
+         "description": "restrict to categories matching a keyword",
+         "disabled": true
+        },
+        {
+         "key": "root_id",
+         "value": "",
+         "description": "restrict to a category subtree",
+         "disabled": true
+        },
+        {
+         "key": "min_score",
+         "value": "",
+         "description": "only rows with at least this score (0-100)",
+         "disabled": true
+        },
+        {
+         "key": "max_reviews",
+         "value": "",
+         "description": "only rows with at most this many reviews (median reviews for /segments)",
+         "disabled": true
+        },
+        {
+         "key": "feasible_only",
+         "value": "False",
+         "description": "true = only book types one person can make and publish through KDP",
+         "disabled": true
+        },
+        {
+         "key": "sort",
+         "value": "score",
+         "description": "what to order the rows by",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "50",
+         "description": "how many rows to return",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Each row is one (category, book_type, age_band) from the latest lists: Best Sellers / New Releases counts and shares, momentum (NR share - BS share: what publishers are moving into), estimated daily sales, median reviews/price/pages, indie share, newcomers, KDP feasibility and score 0-100. book_type codes: see /taxonomy."
+     },
+     "response": []
+    }
+   ]
+  },
+  {
+   "name": "Authors",
+   "item": [
+    {
+     "name": "Search and rank authors (pen names merged by Amazon Author ID)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/authors",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "authors"
+       ],
+       "query": [
+        {
+         "key": "q",
+         "value": "cozy mystery",
+         "description": "name or Amazon Author ID",
+         "disabled": true
+        },
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        },
+        {
+         "key": "book_type",
+         "value": "",
+         "description": "AI book type codes, comma-separated (see /taxonomy)",
+         "disabled": true
+        },
+        {
+         "key": "indie",
+         "value": "",
+         "description": "true = KDP / self-published only",
+         "disabled": true
+        },
+        {
+         "key": "min_books",
+         "value": "",
+         "description": "only authors with at least this many tracked books",
+         "disabled": true
+        },
+        {
+         "key": "sort",
+         "value": "appearances",
+         "description": "appearances, rising, sales, velocity, books, best_rank, reviews",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "20",
+         "description": "how many rows to return",
+         "disabled": true
+        },
+        {
+         "key": "offset",
+         "value": "0",
+         "description": "rows to skip, for paging",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Books, 30/7-day list appearances, best rank, new releases, breakouts, price band, median reviews, review velocity, est. sales, indie share, main book types and categories."
+     },
+     "response": []
+    },
+    {
+     "name": "Compare 2-5 authors side by side",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/authors/compare?keys=B00ELQLN2I,B006SKAK42",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "authors",
+        "compare"
+       ],
+       "query": [
+        {
+         "key": "keys",
+         "value": "B00ELQLN2I,B006SKAK42",
+         "description": "comma-separated author keys or Amazon Author IDs"
+        }
+       ],
+       "variable": []
+      },
+      "description": "Output, hit rate (works that reached Best Sellers), release trend (last 90 days vs the 90 before), days to Best Sellers, sales, price band, main book types and categories."
+     },
+     "response": []
+    },
+    {
+     "name": "Author detail: metrics, top categories, tracked books with est. sales, author-store catalog",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/authors/:key",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "authors",
+        ":key"
+       ],
+       "query": [],
+       "variable": [
+        {
+         "key": "key",
+         "value": "B00ELQLN2I"
+        }
+       ]
+      },
+      "description": "Author detail: metrics, top categories, tracked books with est. sales, author-store catalog"
+     },
+     "response": []
+    },
+    {
+     "name": "Author timeline: every work (editions merged) by release date and when it reached Best Sellers",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/authors/:key/timeline",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "authors",
+        ":key",
+        "timeline"
+       ],
+       "query": [
+        {
+         "key": "limit",
+         "value": "60",
+         "description": "how many rows to return",
+         "disabled": true
+        }
+       ],
+       "variable": [
+        {
+         "key": "key",
+         "value": "B00ELQLN2I"
+        }
+       ]
+      },
+      "description": "Summary: works, release trend (accelerating / steady / slowing), hit rate overall and in the last 12 months, median days to Best Sellers, releases by month and book types by year; then the works, newest first, each with its editions (Kindle / paperback / hardcover), best rank and est. sales; and recent author-store additions."
+     },
+     "response": []
+    }
+   ]
+  },
+  {
+   "name": "Keywords",
+   "item": [
+    {
+     "name": "Amazon search keywords with monthly searches, growth and competition",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/keywords",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "keywords"
+       ],
+       "query": [
+        {
+         "key": "q",
+         "value": "cozy mystery",
+         "description": "substring, e.g. 'coloring book'",
+         "disabled": true
+        },
+        {
+         "key": "sort",
+         "value": "searches",
+         "description": "what to order the rows by",
+         "disabled": true
+        },
+        {
+         "key": "book_type",
+         "value": "",
+         "description": "book type code, see /taxonomy",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "50",
+         "description": "how many rows to return",
+         "disabled": true
+        },
+        {
+         "key": "offset",
+         "value": "0",
+         "description": "rows to skip, for paging",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Keyword library: monthly searches, purchase rate, growth, number of competing products, title mining hits and AI tags. Sort by searches, growth, score or title_hits."
+     },
+     "response": []
+    },
+    {
+     "name": "Keyword detail: search trend, related terms and charted books whose titles match",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/keywords/:kw",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "keywords",
+        ":kw"
+       ],
+       "query": [],
+       "variable": [
+        {
+         "key": "kw",
+         "value": "cozy mystery"
+        }
+       ]
+      },
+      "description": "Keyword detail: search trend, related terms and charted books whose titles match"
+     },
+     "response": []
+    }
+   ]
+  },
+  {
+   "name": "KDP publishing",
+   "item": [
+    {
+     "name": "Map an Amazon link, ASIN/ISBN, node id or keywords to KDP backend categories",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/kdp/resolve?q=cozy mystery",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "kdp",
+        "resolve"
+       ],
+       "query": [
+        {
+         "key": "q",
+         "value": "cozy mystery",
+         "description": "search text"
+        },
+        {
+         "key": "store",
+         "value": "books",
+         "description": "books = print, kindle = Kindle eBooks",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "Storefront browse nodes and KDP picker nodes share ids. Accepts Best Sellers / New Releases / search (`rh=n:`) / `node=` URLs, product URLs, ASIN or ISBN (returns the competitor's placement leaves), a node id, or free keywords (fuzzy). Each node has `kdp_path` (e.g. `Books › Children's Books › ...`), `selectable` (whether KDP lets you tick it), list metrics and the twin node in the other format."
+     },
+     "response": []
+    },
+    {
+     "name": "Recommend KDP categories for a book description",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/kdp/recommend",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "kdp",
+        "recommend"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "description": "Describe the book (type, age group, theme, format; any language). Returns up to 10 selectable KDP placements with fit 0-100, reasons, list competition metrics and twins: categories that name the book's own kind and reader first (`match: direct`), then ones where only the subject overlaps (`match: adjacent`, with the condition in `only_if_zh`). `use_ai=false` skips the LLM step.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"text\": \"text\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "Suggest the 7 KDP backend keyword slots for a title",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/kdp/keywords",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "kdp",
+        "keywords"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "description": "Pass the title, subtitle and/or description. Returns up to 7 phrases (each fits KDP's 50-character slot) from the Amazon search keyword library that fit the book the text describes: searches for the same kind of book, adding only who it is for or what it is used for, never a subject, occasion, format or product the text does not name. `adds` lists the words a phrase brings that the text lacks (empty: every word is the text's own). Fewer than 7 items mean no more phrases fit; `searches` is an estimated monthly search volume.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"text\": \"text\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    }
+   ]
+  },
+  {
+   "name": "Account",
+   "item": [
+    {
+     "name": "Dataset coverage and freshness, and what the book maker costs",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/stats",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "stats"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "description": "Dataset coverage and freshness, and what the book maker costs"
+     },
+     "response": []
+    },
+    {
+     "name": "New events about what you follow: authors' new books and Best Sellers entries, lists, categories",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/feed",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "feed"
+       ],
+       "query": [
+        {
+         "key": "group",
+         "value": "author",
+         "description": "author, line, list or market; default all groups",
+         "disabled": true
+        },
+        {
+         "key": "before",
+         "value": "",
+         "description": "the previous response's `next`, to read older events",
+         "disabled": true
+        },
+        {
+         "key": "limit",
+         "value": "40",
+         "description": "how many rows to return",
+         "disabled": true
+        }
+       ],
+       "variable": []
+      },
+      "description": "group: author (followed authors' new releases, first Best Sellers, price changes), line (followed categories / directions: new releases, breakouts; keyword swings), list (followed Top 100: entered, dropped, jumped), market (store-wide breakouts and movers). Page with `before` = the previous response's `next`. An event about a book carries `book`: its type, pages, reviews, rating, publication date and `monthly_units` (estimated; null until the book has a month of history)."
+     },
+     "response": []
+    },
+    {
+     "name": "Follow or unfollow an author, book, category, keyword or list (feeds /feed and site alerts)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/follows",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "follows"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "description": "Follow or unfollow an author, book, category, keyword or list (feeds /feed and site alerts)",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"kind\": \"kind\",\n  \"ref\": \"ref\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "Today's API quota: used, remaining, reset time, calls by channel and endpoint (not counted)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/usage",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "usage"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "description": "Today's API quota: used, remaining, reset time, calls by channel and endpoint (not counted)"
+     },
+     "response": []
+    }
+   ]
+  }
+ ]
+}

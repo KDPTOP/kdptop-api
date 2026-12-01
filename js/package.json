@@ -1,0 +1,21 @@
+{
+  "name": "kdptop",
+  "version": "1.0.0",
+  "description": "Amazon KDP book market data: Best Sellers lists, book rank history, sales estimates, niches, authors and keywords. Client and command line tool for the KDPTop API.",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" }
+  },
+  "bin": { "kdptop": "cli.js" },
+  "files": ["index.js", "index.d.ts", "operations.js", "cli.js", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "keywords": ["amazon", "kdp", "kindle", "kindle direct publishing", "book sales", "bsr", "best sellers rank", "self-publishing", "book research", "kdptop"],
+  "homepage": "https://kdptop.com/docs/api?utm_source=npm&utm_medium=package",
+  "repository": { "type": "git", "url": "git+https://github.com/KDPTOP/kdptop-api.git", "directory": "js" },
+  "bugs": { "url": "https://github.com/KDPTOP/kdptop-api/issues" },
+  "author": "KDPTop <support@kdptop.com> (https://kdptop.com)",
+  "license": "MIT"
+}
